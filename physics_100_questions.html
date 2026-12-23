@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Physics Quiz: 100 Questions: Chapters 2 and 3</title>
+<style>
+body{margin:0;background:#050b1f;color:#e8eeff;font-family:system-ui,sans-serif;line-height:1.5}
+main{max-width:700px;margin:auto;padding:16px}
+.c{background:#0d1a3d;border:1px solid #23376e;border-radius:10px;padding:14px;margin:12px 0}
+h1,h2{color:#8fb4ff}
+input,button{font:inherit;padding:10px;border-radius:8px;border:1px solid #38519a;background:#132450;color:inherit}
+button{cursor:pointer}.o{display:block;width:100%;text-align:left;margin:6px 0}
+.ok{background:#12603a}.no{background:#7a2230}
+</style></head><body><main>
+<div id="lock" class="c"><h1>Enter password</h1>
+<input id="pw" type="password" autocapitalize="none" aria-label="Password"> <button id="go">Open</button><p id="msg"></p></div>
+<div id="quiz" hidden><h1>Physics Quiz: 100 Questions</h1><p>Tap an answer to see the explanation. Score: <b id="s">0</b> / <b id="n"></b></p><div id="list"></div></div>
+</main>
+<script>
+// Format: [question, correct, wrong, wrong, wrong, explanation]; "#" starts a heading
+const Q=[
+"#Chapter 2: Newton’s laws and friction",
+["Newton’s first law is also called the law of", "Inertia", "Gravitation", "Momentum", "Action", "A body keeps its rest or uniform straight-line motion unless a net force acts."],
+["A 40 kg box on a frictionless floor is pushed with 20 N. Its acceleration is", "0.5 m/s²", "2 m/s²", "800 m/s²", "0.2 m/s²", "a = F/m = 20/40."],
+["Action and reaction forces", "act on different objects", "act on the same object", "differ in size", "point the same way", "They are equal and opposite, so they do not cancel each other."],
+["A 25 kg block needs 75 N to start moving. The coefficient of static friction is about", "0.31", "0.24", "3.0", "0.75", "μs = F/N = 75/(25×9.8)."],
+["The same block needs 60 N to keep moving at constant speed. μk is about", "0.24", "0.31", "0.60", "2.4", "μk = 60/245. Constant speed means friction equals the push."],
+["Acceleration of a block sliding down a frictionless incline of angle θ", "g sin θ", "g cos θ", "g tan θ", "g", "Only the weight component along the slope, mg sin θ, causes motion."],
+"#Circular motion, gravitation and Kepler",
+["In uniform circular motion, acceleration points", "toward the center", "along the velocity", "away from the center", "nowhere, it is zero", "Direction of velocity keeps changing; a = v²/r."],
+["If the distance between two masses doubles, gravity becomes", "one quarter", "one half", "double", "four times", "F = Gm₁m₂/r²."],
+["Kepler’s first law says planetary orbits are", "ellipses with the Sun at one focus", "circles centered on the Sun", "parabolas", "ellipses with the Sun at the center", "This is the law of orbits."],
+["By Kepler’s third law, T² is proportional to", "r³", "r", "r²", "1/r", "r is the average distance from the Sun."],
+["An orbiting astronaut feels weightless because", "he is in free fall", "there is no gravity", "space is a vacuum", "his mass is zero", "No contact force pushes on him; gravity still acts."],
+"#Work, energy, momentum and center of mass",
+["Work done by a force perpendicular to the displacement is", "zero", "maximum", "negative", "equal to Fs", "W = Fs cos 90° = 0."],
+["The net work done on a particle equals its change in", "kinetic energy", "momentum", "power", "mass", "Work–energy theorem: W = ΔKE."],
+["Two equal-mass cars start from rest. One reaches v, the other 2v, in the same time. The power ratio is", "4", "2", "8", "½", "P = ½mv²/t, so power depends on v²."],
+["A 60 kg archer at rest on ice fires a 0.50 kg arrow at 50 m/s. The recoil speed is", "0.42 m/s", "0.50 m/s", "4.2 m/s", "50 m/s", "Momentum: 60v = 0.50×50."],
+["Which is conserved in an inelastic collision of an isolated system?", "Momentum only", "Kinetic energy only", "Both", "Neither", "Some kinetic energy changes into other forms."],
+["The center of mass of two unequal particles lies", "closer to the heavier one", "closer to the lighter one", "exactly midway", "outside the line joining them", "x = Σmx / Σm, so larger masses weigh more."],
+"#Chapter 3: Fluid mechanics",
+["Young’s modulus is the ratio of", "tensile stress to tensile strain", "strain to stress", "shear stress to shear strain", "force to length", "Y = (F/A)/(ΔL/L₀)."],
+["Which modulus applies to liquids?", "Bulk", "Young’s", "Shear", "All three", "Liquids resist volume change but flow under shear or tension."],
+["Gauge pressure at the bottom of 30 cm of water is about", "2.94 kPa", "29.4 kPa", "300 Pa", "104 kPa", "P = ρgh = 1000×9.8×0.30."],
+["Absolute pressure equals", "gauge + atmospheric pressure", "gauge − atmospheric pressure", "gauge pressure only", "atmospheric pressure only", "Gauge pressure is measured relative to the atmosphere."],
+["A hydraulic press works by", "Pascal’s principle", "Archimedes’ principle", "Bernoulli’s equation", "Hooke’s law", "Pressure is transmitted equally: F₁/A₁ = F₂/A₂."],
+["The buoyant force equals the weight of the", "displaced fluid", "object", "container", "whole fluid", "This is Archimedes’ principle."],
+["When a pipe narrows, an ideal fluid", "speeds up", "slows down", "stops", "keeps the same speed", "Continuity: A₁v₁ = A₂v₂."],
+["In a horizontal pipe, where fluid moves faster its pressure is", "lower", "higher", "unchanged", "zero", "Bernoulli: P + ½ρv² stays constant at one height."],
+"#More: forces and Newton’s laws",
+["Newton published his laws of motion in", "1687", "1609", "1619", "1905", "The textbook dates them to 1687."],
+["The SI unit of force is the", "newton", "joule", "watt", "pascal", "1 N = 1 kg·m/s²."],
+["If the net force on a moving body is zero, it", "moves at constant velocity", "stops at once", "speeds up", "moves in a circle", "Zero net force means zero acceleration."],
+["Newton’s second law is", "ΣF = ma", "F = mv", "W = Fd", "F = m/a", "Net force equals mass times acceleration."],
+["Acceleration points in the direction of the", "net force", "velocity", "weight", "friction", "a = ΣF/m."],
+["With the same force, doubling the mass makes acceleration", "half", "double", "four times", "unchanged", "a is inversely proportional to m."],
+["A 12 N net force gives a 3 kg body", "4 m/s²", "36 m/s²", "9 m/s²", "0.25 m/s²", "a = 12/3."],
+["The force giving 5 kg an acceleration of 3 m/s² is", "15 N", "8 N", "1.7 N", "2 N", "F = 5×3."],
+["The weight of a 10 kg mass (g = 9.8 m/s²) is", "98 N", "10 N", "9.8 N", "980 N", "W = mg."],
+["A man weighs 900 N on Earth. Where g = 25.9 m/s² he weighs about", "2380 N", "900 N", "340 N", "23300 N", "m = 900/9.8 = 91.8 kg, then × 25.9."],
+["A free-body diagram shows", "forces acting on one body", "forces the body exerts", "only the weight", "velocities only", "Draw only external forces on that body."],
+["A body in equilibrium has", "zero acceleration", "zero velocity always", "zero mass", "no forces at all", "Forces may act, but they cancel."],
+["A 300 N bag hangs at rest from one vertical rope. Tension is", "300 N", "0 N", "150 N", "600 N", "T − W = 0."],
+["Which is a non-contact force?", "Magnetic", "Friction", "Normal", "Tension", "It acts without touching."],
+"#More: friction and inclines",
+["The friction force formula is", "F = μN", "F = μ/N", "F = N/μ", "F = μ + N", "N is the normal force."],
+["The coefficient of friction has", "no unit", "unit N", "unit kg", "unit m/s²", "It is a ratio of two forces."],
+["Usually, compared with static friction’s coefficient, μk is", "smaller", "larger", "always equal", "negative", "Keeping motion is easier than starting it."],
+["Kinetic friction acts", "opposite to the motion", "along the motion", "perpendicular to the surface", "downward always", "It opposes relative sliding."],
+["A 10 kg box slides on a level floor, μk = 0.2. Friction is", "19.6 N", "2 N", "98 N", "49 N", "0.2×10×9.8."],
+["The normal force on mass m on an incline θ (no other forces) is", "mg cos θ", "mg sin θ", "mg", "mg tan θ", "It balances the perpendicular weight component."],
+["Acceleration down a rough incline is", "g(sin θ − μ cos θ)", "g(cos θ − μ sin θ)", "g sin θ", "μg", "Friction μmg cos θ opposes mg sin θ."],
+"#More: circular motion and gravitation",
+["Centripetal acceleration equals", "v²/r", "v/r²", "vr", "r/v²", "It points to the center."],
+["At 10 m/s on a 5 m radius, centripetal acceleration is", "20 m/s²", "2 m/s²", "50 m/s²", "0.5 m/s²", "100/5."],
+["A discus moves at 20 m/s with radius 1.06 m. Acceleration is about", "377 m/s²", "18.9 m/s²", "21.2 m/s²", "400 m/s²", "400/1.06."],
+["The period of uniform circular motion is", "2πr/v", "v/2πr", "πr²/v", "v/r", "Circumference divided by speed."],
+["If speed doubles at the same radius, centripetal acceleration becomes", "four times", "double", "half", "unchanged", "a depends on v²."],
+["The value of G is", "6.67×10⁻¹¹ N·m²/kg²", "9.8 m/s²", "3×10⁸ m/s", "6×10²⁴ kg", "G is the universal gravitational constant."],
+["Gravitational force is always", "attractive", "repulsive", "zero in space", "contact-based", "Masses only attract."],
+["If both masses double at fixed distance, gravity becomes", "four times", "double", "half", "unchanged", "F depends on m₁m₂."],
+["Surface gravity of a planet equals", "GM/r²", "Gm/r", "GMr²", "Mr/G", "From mg = GMm/r²."],
+"#More: Kepler and weightlessness",
+["Kepler’s second law says the Sun–planet line sweeps", "equal areas in equal times", "equal angles in equal times", "equal arcs in equal times", "circles only", "This is the law of areas."],
+["A planet moves fastest when it is", "closest to the Sun", "farthest from the Sun", "midway", "always the same speed", "Equal areas require higher speed when near."],
+["Kepler based his laws on observations by", "Tycho Brahe", "Robert Hooke", "James Watt", "Archimedes", "He analyzed Brahe’s data."],
+["A planet with orbit radius 4 AU has a period of", "8 years", "4 years", "16 years", "2 years", "T² = 4³ = 64."],
+"#More: work, energy and power",
+["The work done by a constant force is", "Fs cos θ", "Fs sin θ", "F/s", "ma", "θ is between force and displacement."],
+["20 N moves a box 3 m along the force. Work is", "60 J", "23 J", "6.7 J", "0 J", "20×3."],
+["The kinetic energy of 2 kg at 3 m/s is", "9 J", "6 J", "18 J", "3 J", "½×2×9."],
+["Gravitational potential energy near Earth is", "mgh", "½mv²", "mv", "mg/h", "h is measured from a chosen zero."],
+["Hooke’s law for a spring is", "F = −kx", "F = kx²", "F = mv", "F = −k/x", "The force restores equilibrium."],
+["Work to stretch a spring by x from rest is", "½kx²", "kx", "kx²", "2kx", "Area under the force–distance line."],
+["Power is the rate of", "energy transfer", "momentum change", "velocity change", "mass flow", "P = W/t."],
+["1 kWh equals", "3.6×10⁶ J", "1000 J", "3600 J", "746 J", "1000 W × 3600 s."],
+["600 J of work done in 20 s gives power", "30 W", "12000 W", "580 W", "3 W", "600/20."],
+["With only conservative forces, what stays constant?", "Mechanical energy", "Kinetic energy", "Potential energy", "Speed", "KE + PE is conserved."],
+["A ball falls from 5 m without air resistance. Its speed at the ground is about", "9.9 m/s", "49 m/s", "5 m/s", "98 m/s", "v = √(2×9.8×5)."],
+"#More: momentum, collisions and center of mass",
+["Linear momentum is", "mv", "ma", "½mv²", "m/v", "It is a vector along velocity."],
+["Impulse equals the change in", "momentum", "energy", "mass", "power", "J = Δp."],
+["The rate of change of momentum equals", "net force", "work", "power", "impulse", "ΣF = dp/dt."],
+["A 10 N force acts for 3 s. Impulse is", "30 N·s", "3.3 N·s", "13 N·s", "7 N·s", "J = FΔt."],
+["In an elastic collision the conserved quantities are", "momentum and kinetic energy", "momentum only", "kinetic energy only", "neither", "This defines an elastic collision."],
+["In a perfectly inelastic collision the bodies", "stick together", "bounce apart", "stop always", "lose momentum", "They share one final velocity."],
+["2 kg at 3 m/s hits and sticks to 1 kg at rest. Final speed is", "2 m/s", "3 m/s", "1 m/s", "6 m/s", "6 = 3v."],
+["A 10 g bullet lodges in a 5.00 kg block; both move at 0.600 m/s. Bullet speed was about", "301 m/s", "3.0 m/s", "30 m/s", "600 m/s", "0.010u = 5.01×0.600."],
+["2 kg at x = 0 and 6 kg at x = 4 m have center of mass at", "3 m", "2 m", "1 m", "4 m", "(6×4)/8."],
+"#More: stress, strain and density",
+["Stress is", "force per unit area", "force times area", "change in length", "mass per volume", "Its unit is the pascal."],
+["Strain has", "no unit", "unit Pa", "unit m", "unit N", "It is a fractional change."],
+["A 100 N force on 0.02 m² gives stress", "5000 Pa", "2 Pa", "500 Pa", "0.0002 Pa", "100/0.02."],
+["A 2 m wire stretches 2 mm. Its strain is", "0.001", "1", "0.004", "1000", "0.002/2."],
+["Shear stress comes from a force", "parallel to a face", "perpendicular to a face", "from all sides", "along gravity only", "It changes the shape."],
+["The reciprocal of bulk modulus is", "compressibility", "density", "strain", "rigidity", "K = 1/B."],
+["The density of water is", "1000 kg/m³", "100 kg/m³", "1 kg/m³", "9800 kg/m³", "This is the reference at 4 °C."],
+["A substance of density 2700 kg/m³ has specific gravity", "2.7", "27", "270", "2700", "Divide by water’s 1000."],
+"#More: pressure, buoyancy and flow",
+["The unit of pressure is the", "pascal", "newton", "joule", "watt", "1 Pa = 1 N/m²."],
+["Fluid pressure at a depth does not depend on", "container shape", "depth", "density", "gravity", "P = P₀ + ρgh."],
+["1 atm is about", "101.3 kPa", "1013 kPa", "10 kPa", "1 Pa", "Average sea-level pressure."],
+["Pistons have areas 0.01 m² and 1 m². To lift 10 000 N you need", "100 N", "1000 N", "10 N", "10 000 N", "F₁ = 10 000×0.01/1."],
+["An object weighs 300 N in air and 200 N submerged. Buoyant force is", "100 N", "500 N", "200 N", "300 N", "The loss of weight."],
+["An object floats if its density is", "less than the fluid’s", "more than the fluid’s", "infinite", "unrelated to the fluid", "The fluid can support its weight."],
+["Water at 2 m/s enters a section with half the area. Its speed becomes", "4 m/s", "1 m/s", "2 m/s", "8 m/s", "A₁v₁ = A₂v₂."],
+["Bernoulli’s equation expresses conservation of", "energy", "momentum only", "charge", "density", "It is an energy balance for ideal flow."],
+["An ideal fluid is", "non-viscous and incompressible", "very viscous", "compressible", "always turbulent", "Ideal flow is also steady and irrotational."],
+["Young’s modulus has the unit", "pascal", "newton", "metre", "no unit", "Stress is in Pa and strain has no unit."],
+["A solid returning to its shape after the force is removed shows", "elastic behavior", "plastic behavior", "viscosity", "buoyancy", "Plastic deformation is permanent."],
+["Turbulent flow is", "irregular, with energy loss", "smooth and layered", "always steady", "free of viscosity effects", "It appears above a certain speed."],
+["The product Av of pipe area and fluid speed is the", "flow rate", "pressure", "density", "buoyant force", "It is volume per unit time."]
+];
+let s=0,k=0;
+const el=(t,x,p)=>{const e=document.createElement(t);e.textContent=x;p.appendChild(e);return e};
+for(const q of Q){
+ if(typeof q=="string"){el("h2",q.slice(1),list);continue}
+ const d=el("div","",list);d.className="c";el("b",++k+". "+q[0],d);
+ const o=q.slice(1,5).sort(()=>Math.random()-.5);
+ const bs=o.map(t=>{const b=el("button",t,d);b.className="o";return b});
+ const x=el("p","",d);
+ bs.forEach(b=>b.onclick=()=>{
+  const r=b.textContent==q[1];if(r)document.getElementById("s").textContent=++s;
+  bs.forEach(c=>{c.disabled=true;if(c.textContent==q[1])c.className="o ok"});
+  if(!r)b.className="o no";
+  x.textContent=(r?"Correct. ":"Not quite. ")+q[5];});
+}
+n.textContent=k;
+function open_(){if(["yimenu","yehenew"].includes(pw.value.trim())){lock.hidden=true;quiz.hidden=false}else msg.textContent="Wrong password."}
+go.onclick=open_;pw.onkeydown=e=>{if(e.key=="Enter")open_()};
+</script></body></html>
